@@ -1,0 +1,23 @@
+# 개발 환경 전용 패키지
+-r requirements.txt
+
+# 코드 품질
+black==23.11.0
+pylint==3.0.2
+flake8==6.1.0
+mypy==1.7.0
+
+# 테스트
+pytest==7.4.3
+pytest-cov==4.1.0
+pytest-asyncio==0.21.1
+httpx==0.25.1
+
+# 문서화
+mkdocs==1.5.3
+mkdocs-material==9.4.14
+
+# 기타 개발 도구
+ipython==8.18.0
+jupyter==1.0.0
+

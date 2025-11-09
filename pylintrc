@@ -1,0 +1,38 @@
+[MASTER]
+# Python 버전
+py-version=3.11
+
+# 제외할 파일/디렉토리
+ignore=venv,.venv,__pycache__,.git,build,dist
+
+[MESSAGES CONTROL]
+# 비활성화할 메시지
+disable=
+    C0111,  # missing-docstring
+    C0103,  # invalid-name
+    R0903,  # too-few-public-methods
+    R0913,  # too-many-arguments
+    W0212,  # protected-access
+
+[FORMAT]
+# 최대 줄 길이
+max-line-length=100
+
+# 들여쓰기 문자열
+indent-string='    '
+
+[BASIC]
+# 좋은 변수 이름
+good-names=i,j,k,ex,Run,_,id,lr,x,y
+
+[DESIGN]
+# 최대 속성 수
+max-attributes=10
+
+# 최대 매개변수 수
+max-args=10
+
+[IMPORTS]
+# 외부 패키지로 간주할 패키지
+known-third-party=torch,torchvision,fastapi,uvicorn,pydantic,PIL
+

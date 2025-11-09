@@ -1,0 +1,16 @@
+{
+    "recommendations": [
+        "ms-python.python",
+        "ms-python.vscode-pylance",
+        "ms-python.black-formatter",
+        "ms-python.pylint",
+        "ms-toolsai.jupyter",
+        "njpwerner.autodocstring",
+        "donjayamanne.python-environment-manager",
+        "visualstudioexptteam.vscodeintellicode",
+        "esbenp.prettier-vscode",
+        "redhat.vscode-yaml",
+        "foxundermoon.shell-format"
+    ]
+}
+
