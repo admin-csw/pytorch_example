@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📚 북클럽 추천 시스템</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #8b5cf6;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --text-light: #64748b;
+            --border: #e2e8f0;
+            --shadow: rgba(0, 0, 0, 0.1);
+        }
+
+        [data-theme="dark"] {
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+            --text: #f1f5f9;
+            --text-light: #94a3b8;
+            --border: #334155;
+            --shadow: rgba(0, 0, 0, 0.3);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding: 2rem 0;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 1rem;
+            color: white;
+            box-shadow: 0 10px 30px var(--shadow);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .theme-toggle {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            background: var(--card-bg);
+            border: 2px solid var(--border);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            transition: all 0.3s ease;
+            z-index: 1000;
+            box-shadow: 0 4px 12px var(--shadow);
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.1);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            flex: 1;
+            min-width: 200px;
+            padding: 1rem 2rem;
+            background: var(--card-bg);
+            border: 2px solid var(--border);
+            border-radius: 0.75rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .tab:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px var(--shadow);
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 1rem;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 12px var(--shadow);
+            border: 1px solid var(--border);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid var(--border);
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            background: var(--bg);
+            color: var(--text);
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+            font-family: monospace;
+        }
+
+        .btn {
+            padding: 0.875rem 2rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: var(--card-bg);
+            color: var(--text);
+            border: 2px solid var(--border);
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .results {
+            margin-top: 2rem;
+        }
+
+        .book-item {
+            background: var(--bg);
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            margin-bottom: 1rem;
+            border-left: 4px solid var(--primary);
+            transition: all 0.3s ease;
+        }
+
+        .book-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px var(--shadow);
+        }
+
+        .book-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .book-meta {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 0.5rem;
+        }
+
+        .book-meta span {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        .score {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            background: linear-gradient(135deg, var(--success), #059669);
+            color: white;
+            border-radius: 1rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            background: var(--primary);
+            color: white;
+            border-radius: 1rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .preferences {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .preference-item {
+            background: var(--bg);
+            padding: 1rem;
+            border-radius: 0.75rem;
+            text-align: center;
+        }
+
+        .preference-label {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            margin-bottom: 0.5rem;
+        }
+
+        .preference-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .alert {
+            padding: 1rem 1.5rem;
+            border-radius: 0.75rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .alert-success {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid var(--success);
+            color: var(--success);
+        }
+
+        .alert-error {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid var(--danger);
+            color: var(--danger);
+        }
+
+        .alert-info {
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .member-satisfaction {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: var(--bg);
+            border-radius: 0.75rem;
+        }
+
+        .satisfaction-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .satisfaction-item:last-child {
+            border-bottom: none;
+        }
+
+        .satisfaction-bar {
+            flex: 1;
+            height: 8px;
+            background: var(--border);
+            border-radius: 1rem;
+            margin: 0 1rem;
+            overflow: hidden;
+        }
+
+        .satisfaction-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 1rem;
+            transition: width 0.5s ease;
+        }
+
+        .help-text {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            margin-top: 0.25rem;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--text-light);
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            h1 {
+                font-size: 1.75rem;
+            }
+
+            .tabs {
+                flex-direction: column;
+            }
+
+            .tab {
+                min-width: auto;
+            }
+
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <button class="theme-toggle" onclick="toggleTheme()" title="테마 전환">
+        <span id="theme-icon">🌙</span>
+    </button>
+
+    <div class="container">
+        <header>
+            <h1>📚 북클럽 추천 시스템</h1>
+            <p class="subtitle">AI 기반 개인 맞춤 & 그룹 도서 추천</p>
+        </header>
+
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('personal')">
+                📖 개인 추천
+            </div>
+            <div class="tab" onclick="switchTab('group')">
+                👥 그룹 추천
+            </div>
+            <div class="tab" onclick="switchTab('search')">
+                🔍 책 검색
+            </div>
+        </div>
+
+        <!-- 개인 추천 탭 -->
+        <div id="personal-tab" class="tab-content active">
+            <div class="card">
+                <h2>📖 개인 맞춤 추천</h2>
+                <p class="help-text">회원의 독서 이력과 평점을 기반으로 맞춤 도서를 추천합니다.</p>
+
+                <form onsubmit="getPersonalRecommendations(event)">
+                    <div class="form-group">
+                        <label>회원 ID</label>
+                        <input type="number" id="member-id" value="1" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>독서 이력 (책 ID, 쉼표로 구분)</label>
+                        <input type="text" id="reading-history"
+                               placeholder="예: 10, 25, 37, 42, 58"
+                               value="10, 25, 37, 42, 58, 73, 89, 105, 121, 137">
+                        <p class="help-text">읽은 책의 ID를 입력하세요 (1-300 사이)</p>
+                    </div>
+
+                    <div class="form-group">
+                        <label>평점 (JSON 형식)</label>
+                        <textarea id="ratings" placeholder='{"10": 5.0, "25": 4.5, "37": 4.0}'>{"10": 5.0, "25": 4.5, "37": 4.0, "42": 3.5, "58": 5.0, "73": 4.0, "89": 4.5, "105": 3.0, "121": 4.5, "137": 5.0}</textarea>
+                        <p class="help-text">각 책에 대한 평점 (1.0-5.0)</p>
+                    </div>
+
+                    <div class="form-group">
+                        <label>추천 개수</label>
+                        <input type="number" id="personal-top-k" value="10" min="1" max="50">
+                    </div>
+
+                    <button type="submit" class="btn" id="personal-btn">
+                        추천받기
+                    </button>
+                </form>
+            </div>
+
+            <div id="personal-results"></div>
+        </div>
+
+        <!-- 그룹 추천 탭 -->
+        <div id="group-tab" class="tab-content">
+            <div class="card">
+                <h2>👥 그룹 추천</h2>
+                <p class="help-text">여러 회원의 선호도를 종합하여 다음 독서 모임 책을 추천합니다.</p>
+
+                <form onsubmit="getGroupRecommendations(event)">
+                    <div class="form-group">
+                        <label>회원 데이터 (JSON 배열)</label>
+                        <textarea id="members-data" rows="15">[
+  {
+    "member_id": 1,
+    "reading_history": [10, 25, 37],
+    "ratings": {"10": 5.0, "25": 4.5, "37": 4.0}
+  },
+  {
+    "member_id": 2,
+    "reading_history": [12, 28, 45],
+    "ratings": {"12": 4.0, "28": 5.0, "45": 4.5}
+  },
+  {
+    "member_id": 3,
+    "reading_history": [15, 30, 50],
+    "ratings": {"15": 4.5, "30": 4.0, "50": 5.0}
+  }
+]</textarea>
+                        <p class="help-text">각 회원의 독서 이력과 평점 정보</p>
+                    </div>
+
+                    <div class="form-group">
+                        <label>집계 방법</label>
+                        <select id="aggregation-method">
+                            <option value="average">평균 (Average) - 모든 회원의 평균 만족도</option>
+                            <option value="least_misery">최소 만족도 (Least Misery) - 가장 낮은 만족도 최대화</option>
+                            <option value="approval_voting">승인 투표 (Approval Voting) - 임계값 이상 회원 수</option>
+                        </select>
+                        <p class="help-text">그룹 추천 점수 계산 방식</p>
+                    </div>
+
+                    <div class="form-group">
+                        <label>추천 개수</label>
+                        <input type="number" id="group-top-k" value="10" min="1" max="50">
+                    </div>
+
+                    <button type="submit" class="btn" id="group-btn">
+                        그룹 추천받기
+                    </button>
+                </form>
+            </div>
+
+            <div id="group-results"></div>
+        </div>
+
+        <!-- 책 검색 탭 -->
+        <div id="search-tab" class="tab-content">
+            <div class="card">
+                <h2>🔍 책 정보 검색</h2>
+                <p class="help-text">책 ID로 상세 정보를 조회합니다.</p>
+
+                <form onsubmit="searchBook(event)">
+                    <div class="form-group">
+                        <label>책 ID</label>
+                        <input type="number" id="book-id" value="1" min="0" max="299" required>
+                        <p class="help-text">0-299 사이의 책 ID를 입력하세요</p>
+                    </div>
+
+                    <button type="submit" class="btn" id="search-btn">
+                        검색
+                    </button>
+                </form>
+            </div>
+
+            <div id="search-results"></div>
+        </div>
+    </div>
+
+    <script>
+        // 테마 전환
+        function toggleTheme() {
+            const html = document.documentElement;
+            const currentTheme = html.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-theme', newTheme);
+            document.getElementById('theme-icon').textContent = newTheme === 'dark' ? '☀️' : '🌙';
+            localStorage.setItem('theme', newTheme);
+        }
+
+        // 저장된 테마 로드
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            document.getElementById('theme-icon').textContent = savedTheme === 'dark' ? '☀️' : '🌙';
+        });
+
+        // 탭 전환
+        function switchTab(tabName) {
+            // 모든 탭 비활성화
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+
+            // 선택된 탭 활성화
+            event.target.classList.add('active');
+            document.getElementById(`${tabName}-tab`).classList.add('active');
+        }
+
+        // API 기본 URL
+        const API_BASE_URL = window.location.origin;
+
+        // 개인 추천
+        async function getPersonalRecommendations(event) {
+            event.preventDefault();
+
+            const btn = document.getElementById('personal-btn');
+            const resultsDiv = document.getElementById('personal-results');
+
+            btn.disabled = true;
+            btn.innerHTML = '<span class="loading"></span> 추천 중...';
+            resultsDiv.innerHTML = '';
+
+            try {
+                // 입력값 파싱
+                const memberId = parseInt(document.getElementById('member-id').value);
+                const readingHistory = document.getElementById('reading-history').value
+                    .split(',')
+                    .map(id => parseInt(id.trim()))
+                    .filter(id => !isNaN(id));
+                const ratings = JSON.parse(document.getElementById('ratings').value);
+                const topK = parseInt(document.getElementById('personal-top-k').value);
+
+                // API 호출
+                const response = await fetch(`${API_BASE_URL}/book_club/recommend_member`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        member_id: memberId,
+                        reading_history: readingHistory,
+                        ratings: ratings,
+                        top_k: topK
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const data = await response.json();
+                displayPersonalResults(data);
+
+            } catch (error) {
+                resultsDiv.innerHTML = `
+                    <div class="alert alert-error">
+                        ❌ 오류가 발생했습니다: ${error.message}
+                    </div>
+                `;
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '추천받기';
+            }
+        }
+
+        function displayPersonalResults(data) {
+            const resultsDiv = document.getElementById('personal-results');
+
+            // 안전한 값 가져오기 헬퍼 함수
+            const safeNumber = (value, decimals = 2) => {
+                return (value !== undefined && value !== null) ? Number(value).toFixed(decimals) : 'N/A';
+            };
+
+            const safeValue = (value, defaultValue = 'N/A') => {
+                return (value !== undefined && value !== null) ? value : defaultValue;
+            };
+
+            // 선호도 데이터 안전하게 가져오기
+            const preferences = data.preferences || {};
+            const favoriteGenres = preferences.favorite_genres || [];
+            const genreRatings = preferences.genre_ratings || {};
+
+            let html = `
+                <div class="card">
+                    <div class="alert alert-success">
+                        ✅ 회원 #${safeValue(data.member_id, '?')}님을 위한 추천이 완료되었습니다!
+                    </div>
+
+                    <h3>📊 회원 선호도 분석</h3>
+                    <div class="preferences">
+                        <div class="preference-item">
+                            <div class="preference-label">독서 이력</div>
+                            <div class="preference-value">${safeValue(preferences.total_books_read || data.reading_history_size, 0)}권</div>
+                        </div>
+                        <div class="preference-item">
+                            <div class="preference-label">평균 평점</div>
+                            <div class="preference-value">${safeNumber(preferences.average_rating)}점</div>
+                        </div>
+            `;
+
+            // 장르 평점 정보가 있으면 표시
+            if (Object.keys(genreRatings).length > 0) {
+                const ratings = Object.values(genreRatings).map(r => r.mean);
+                const maxRating = Math.max(...ratings);
+                const minRating = Math.min(...ratings);
+
+                html += `
+                        <div class="preference-item">
+                            <div class="preference-label">최고 장르 평점</div>
+                            <div class="preference-value">${safeNumber(maxRating, 1)}점</div>
+                        </div>
+                        <div class="preference-item">
+                            <div class="preference-label">최저 장르 평점</div>
+                            <div class="preference-value">${safeNumber(minRating, 1)}점</div>
+                        </div>
+                `;
+            }
+
+            html += `</div>`;
+
+            if (favoriteGenres.length > 0) {
+                html += `
+                    <h4 style="margin-top: 1.5rem;">선호 장르 Top ${Math.min(3, favoriteGenres.length)}</h4>
+                    <div style="margin-top: 0.5rem;">
+                        ${favoriteGenres.slice(0, 3).map((genreObj, idx) => `
+                            <span class="badge" style="margin-right: 0.5rem; background: hsl(${240 + idx * 30}, 70%, 55%);">
+                                ${idx + 1}. ${genreObj.genre} (${genreObj.count}권)
+                            </span>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            // 장르별 평점 표시
+            if (Object.keys(genreRatings).length > 0) {
+                html += `
+                    <h4 style="margin-top: 1.5rem;">장르별 평균 평점</h4>
+                    <div style="margin-top: 0.5rem;">
+                        ${Object.entries(genreRatings).slice(0, 5).map(([genre, data], idx) => `
+                            <span class="badge" style="margin-right: 0.5rem; background: hsl(${120 + idx * 30}, 60%, 50%);">
+                                ${genre}: ${safeNumber(data.mean, 1)}점 (${data.count}권)
+                            </span>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            html += `</div>`;
+
+            const recommendations = data.recommendations || [];
+            if (recommendations.length > 0) {
+                html += `
+                    <div class="card">
+                        <h3>📚 추천 도서 (Top ${recommendations.length})</h3>
+                        <div class="results">
+                `;
+
+                recommendations.forEach((book, index) => {
+                    html += `
+                        <div class="book-item">
+                            <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 0.5rem;">
+                                <div>
+                                    <span style="font-size: 1.5rem; margin-right: 0.5rem;">${index + 1}위</span>
+                                    <span class="book-title">${safeValue(book.title, '제목 없음')}</span>
+                                </div>
+                                <span class="score">${safeNumber(book.score * 10, 1)}점</span>
+                            </div>
+                            <div class="book-meta">
+                                <span>✍️ ${safeValue(book.author, '작가 정보 없음')}</span>
+                                <span>📖 ${safeValue(book.genre, '장르 정보 없음')}</span>
+                                <span>📅 ${safeValue(book.published_year || book.year, '?')}년</span>
+                                ${book.pages ? `<span>📄 ${book.pages}페이지</span>` : ''}
+                            </div>
+                        </div>
+                    `;
+                });
+
+                html += `
+                        </div>
+                    </div>
+                `;
+            } else {
+                html += `
+                    <div class="card">
+                        <div class="empty-state">
+                            <div class="empty-state-icon">📚</div>
+                            <p>추천 결과가 없습니다.</p>
+                        </div>
+                    </div>
+                `;
+            }
+
+            resultsDiv.innerHTML = html;
+        }
+
+        // 그룹 추천
+        async function getGroupRecommendations(event) {
+            event.preventDefault();
+
+            const btn = document.getElementById('group-btn');
+            const resultsDiv = document.getElementById('group-results');
+
+            btn.disabled = true;
+            btn.innerHTML = '<span class="loading"></span> 추천 중...';
+            resultsDiv.innerHTML = '';
+
+            try {
+                const membersData = JSON.parse(document.getElementById('members-data').value);
+                const aggregationMethod = document.getElementById('aggregation-method').value;
+                const topK = parseInt(document.getElementById('group-top-k').value);
+
+                const response = await fetch(`${API_BASE_URL}/book_club/recommend_group`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        members_data: membersData,
+                        aggregation_method: aggregationMethod,
+                        top_k: topK
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const data = await response.json();
+                displayGroupResults(data);
+
+            } catch (error) {
+                resultsDiv.innerHTML = `
+                    <div class="alert alert-error">
+                        ❌ 오류가 발생했습니다: ${error.message}
+                    </div>
+                `;
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '그룹 추천받기';
+            }
+        }
+
+        function displayGroupResults(data) {
+            const resultsDiv = document.getElementById('group-results');
+
+            // 안전한 값 가져오기 헬퍼 함수
+            const safeNumber = (value, decimals = 2) => {
+                return (value !== undefined && value !== null) ? Number(value).toFixed(decimals) : 'N/A';
+            };
+
+            const safeValue = (value, defaultValue = 'N/A') => {
+                return (value !== undefined && value !== null) ? value : defaultValue;
+            };
+
+            const methodNames = {
+                'average': '평균 만족도',
+                'least_misery': '최소 만족도 최대화',
+                'approval_voting': '승인 투표'
+            };
+
+            const recommendations = data.recommendations || [];
+            const numMembers = safeValue(data.num_members, 0);
+            const aggMethod = safeValue(data.aggregation_method, 'unknown');
+
+            let html = `
+                <div class="card">
+                    <div class="alert alert-success">
+                        ✅ ${numMembers}명의 회원을 위한 그룹 추천이 완료되었습니다!
+                    </div>
+                    <div class="alert alert-info">
+                        📊 집계 방법: ${methodNames[aggMethod] || aggMethod}
+                    </div>
+                </div>
+            `;
+
+            if (recommendations.length > 0) {
+                html += `
+                    <div class="card">
+                        <h3>🏆 그룹 추천 도서 (Top ${recommendations.length})</h3>
+                        <div class="results">
+                `;
+
+                recommendations.forEach((book, index) => {
+                    const groupScore = book.group_score || 0;
+                    const memberScores = book.member_scores || {};
+
+                    html += `
+                        <div class="book-item">
+                            <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 0.5rem;">
+                                <div>
+                                    <span style="font-size: 1.5rem; margin-right: 0.5rem;">${index + 1}위</span>
+                                    <span class="book-title">${safeValue(book.title, '제목 없음')}</span>
+                                </div>
+                                <span class="score">${safeNumber(groupScore * 10, 1)}점</span>
+                            </div>
+                            <div class="book-meta">
+                                <span>✍️ ${safeValue(book.author, '작가 정보 없음')}</span>
+                                <span>📖 ${safeValue(book.genre, '장르 정보 없음')}</span>
+                                <span>📅 ${safeValue(book.published_year || book.year, '?')}년</span>
+                                ${book.pages ? `<span>📄 ${book.pages}페이지</span>` : ''}
+                            </div>
+                    `;
+
+                    if (Object.keys(memberScores).length > 0) {
+                        html += `
+                            <div class="member-satisfaction">
+                                <strong>👥 회원별 예상 만족도</strong>
+                                ${Object.entries(memberScores).map(([memberId, score]) => {
+                                    const safeScore = (score !== undefined && score !== null) ? Number(score) : 0;
+                                    return `
+                                        <div class="satisfaction-item">
+                                            <span>회원 #${memberId}</span>
+                                            <div class="satisfaction-bar">
+                                                <div class="satisfaction-fill" style="width: ${Math.min(100, Math.max(0, safeScore * 10))}%"></div>
+                                            </div>
+                                            <span style="font-weight: 600;">${safeNumber(safeScore * 10, 1)}점</span>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        `;
+                    }
+
+                    html += `</div>`;
+                });
+
+                html += `
+                        </div>
+                    </div>
+                `;
+            } else {
+                html += `
+                    <div class="card">
+                        <div class="empty-state">
+                            <div class="empty-state-icon">📚</div>
+                            <p>추천 결과가 없습니다.</p>
+                        </div>
+                    </div>
+                `;
+            }
+
+            resultsDiv.innerHTML = html;
+        }
+
+        // 책 검색
+        async function searchBook(event) {
+            event.preventDefault();
+
+            const btn = document.getElementById('search-btn');
+            const resultsDiv = document.getElementById('search-results');
+
+            btn.disabled = true;
+            btn.innerHTML = '<span class="loading"></span> 검색 중...';
+            resultsDiv.innerHTML = '';
+
+            try {
+                const bookId = parseInt(document.getElementById('book-id').value);
+
+                const response = await fetch(`${API_BASE_URL}/book_club/book/${bookId}`);
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const data = await response.json();
+                displayBookInfo(data.book);
+
+            } catch (error) {
+                resultsDiv.innerHTML = `
+                    <div class="alert alert-error">
+                        ❌ 오류가 발생했습니다: ${error.message}
+                    </div>
+                `;
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '검색';
+            }
+        }
+
+        function displayBookInfo(book) {
+            const resultsDiv = document.getElementById('search-results');
+
+            // 안전한 값 가져오기 헬퍼 함수
+            const safeValue = (value, defaultValue = 'N/A') => {
+                return (value !== undefined && value !== null) ? value : defaultValue;
+            };
+
+            let bookHtml = `
+                <div class="card">
+                    <div class="alert alert-success">
+                        ✅ 책 정보를 찾았습니다!
+                    </div>
+
+                    <div class="book-item" style="border-left: 4px solid var(--secondary); background: var(--card-bg);">
+                        <h2 class="book-title" style="font-size: 1.75rem; margin-bottom: 1rem;">
+                            ${safeValue(book.title, '제목 없음')}
+                        </h2>
+
+                        <div class="grid-2" style="margin-top: 1.5rem;">
+                            <div class="preference-item">
+                                <div class="preference-label">작가</div>
+                                <div class="preference-value" style="font-size: 1.25rem;">✍️ ${safeValue(book.author, '정보 없음')}</div>
+                            </div>
+                            <div class="preference-item">
+                                <div class="preference-label">장르</div>
+                                <div class="preference-value" style="font-size: 1.25rem;">📖 ${safeValue(book.genre, '정보 없음')}</div>
+                            </div>
+                            <div class="preference-item">
+                                <div class="preference-label">출판년도</div>
+                                <div class="preference-value" style="font-size: 1.25rem;">📅 ${safeValue(book.published_year || book.year, '?')}년</div>
+                            </div>
+                            <div class="preference-item">
+                                <div class="preference-label">책 ID</div>
+                                <div class="preference-value" style="font-size: 1.25rem;">🔖 ${safeValue(book.book_id, '?')}</div>
+                            </div>
+            `;
+
+            if (book.pages) {
+                bookHtml += `
+                            <div class="preference-item">
+                                <div class="preference-label">페이지 수</div>
+                                <div class="preference-value" style="font-size: 1.25rem;">📄 ${book.pages}페이지</div>
+                            </div>
+                `;
+            }
+
+            if (book.isbn) {
+                bookHtml += `
+                            <div class="preference-item">
+                                <div class="preference-label">ISBN</div>
+                                <div class="preference-value" style="font-size: 1.25rem;">📚 ${book.isbn}</div>
+                            </div>
+                `;
+            }
+
+            bookHtml += `
+                        </div>
+            `;
+
+            if (book.description) {
+                bookHtml += `
+                        <div style="margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border);">
+                            <h4 style="margin-bottom: 0.5rem;">📝 설명</h4>
+                            <p style="color: var(--text-light); line-height: 1.6;">${book.description}</p>
+                        </div>
+                `;
+            }
+
+            bookHtml += `
+                    </div>
+                </div>
+            `;
+
+            resultsDiv.innerHTML = bookHtml;
+        }
+    </script>
+</body>
+</html>
+

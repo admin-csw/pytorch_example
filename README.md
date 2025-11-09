@@ -4,11 +4,27 @@
 
 ## 📋 주요 기능
 
+### 이미지 분류
 - **PyTorch 기반 이미지 분류**: ResNet18 사전 학습 모델 사용
+- **Top-K 예측**: 상위 K개의 예측 결과 반환
+
+### 추천 시스템 (NEW! 🎉)
+- **VAE 기반 협업 필터링**: 생성 모델을 사용한 개인화 추천
+- **아이템 추천**: 사용자 히스토리 기반 추천
+- **유사 아이템 검색**: 특정 아이템과 유사한 아이템 찾기
+- **GPU 가속 지원**: CUDA 13.0 지원으로 빠른 추론
+
+### 독서 모임 추천 시스템 (NEW! 📚)
+- **개인 맞춤 추천**: 회원의 독서 히스토리와 평점 기반 추천
+- **그룹 추천**: 여러 회원의 선호도를 종합한 모임용 책 추천
+- **세 가지 집계 방법**: Average, Least Misery, Approval Voting
+- **선호도 분석**: 회원의 독서 패턴과 선호 장르 자동 분석
+- **평점 반영**: 1-5점 평점 데이터를 활용한 정확한 추천
+
+### 인프라
 - **FastAPI REST API**: 간단하고 빠른 API 인터페이스
 - **자동 문서화**: Swagger UI를 통한 대화형 API 문서
 - **GPU/CPU 자동 감지**: 사용 가능한 하드웨어에 따라 자동 선택
-- **Top-K 예측**: 상위 K개의 예측 결과 반환
 - **VS Code 통합**: 디버깅 및 개발 환경 완전 설정
 - **Make 명령어**: 편리한 프로젝트 관리
 
@@ -16,34 +32,136 @@
 
 ```
 pytorch_example/
-├── .vscode/                 # VS Code 설정
-│   ├── settings.json       # 편집기 설정
-│   ├── launch.json         # 디버그 설정
-│   ├── tasks.json          # 태스크 설정
-│   └── extensions.json     # 권장 확장 프로그램
+├── .vscode/                     # VS Code 설정
+│   ├── settings.json           # 편집기 설정
+│   ├── launch.json             # 디버그 설정
+│   ├── tasks.json              # 태스크 설정
+│   └── extensions.json         # 권장 확장 프로그램
 ├── app/
-│   ├── __init__.py         # 패키지 초기화
-│   ├── main.py             # FastAPI 서버 메인
-│   └── model.py            # PyTorch 모델 클래스
+│   ├── __init__.py             # 패키지 초기화
+│   ├── main.py                 # FastAPI 서버 메인
+│   ├── model.py                # 이미지 분류 모델
+│   ├── recommendation_model.py # VAE 추천 모델
+│   └── book_club_recommender.py # 독서 모임 추천 시스템 (NEW!)
 ├── docs/
-│   ├── API.md              # API 문서
-│   └── PROJECT_STRUCTURE.md # 프로젝트 구조 설명
-├── models/                  # 모델 가중치 저장 디렉토리
-├── .editorconfig           # 에디터 설정
-├── .env.example            # 환경 변수 예시
-├── .gitignore              # Git 제외 파일
-├── CONTRIBUTING.md         # 기여 가이드
-├── Makefile                # Make 명령어
-├── pylintrc                # Pylint 설정
-├── README.md               # 프로젝트 문서
-├── requirements.txt        # 프로덕션 패키지
-├── requirements-dev.txt    # 개발 패키지
-├── run.sh                  # 서버 실행 스크립트
-├── setup.sh                # 환경 설정 스크립트
-└── test_server.py          # 서버 테스트 스크립트
+│   ├── API.md                  # API 문서
+│   ├── PROJECT_STRUCTURE.md    # 프로젝트 구조 설명
+│   ├── RECOMMENDATION_MODEL.md # 추천 모델 문서
+│   └── BOOK_CLUB_RECOMMENDATION.md # 독서 모임 추천 문서 (NEW!)
+├── saved_models/                # 학습된 모델 저장 디렉토리
+├── .editorconfig               # 에디터 설정
+├── .env.example                # 환경 변수 예시
+├── .gitignore                  # Git 제외 파일
+├── CONTRIBUTING.md             # 기여 가이드
+├── Makefile                    # Make 명령어
+├── pylintrc                    # Pylint 설정
+├── README.md                   # 프로젝트 문서
+├── requirements.txt            # 프로덕션 패키지
+├── requirements-dev.txt        # 개발 패키지
+├── run.sh                      # 서버 실행 스크립트
+├── setup.sh                    # 환경 설정 스크립트
+├── train_recommender.py        # 추천 모델 학습
+├── train_book_club.py          # 독서 모임 모델 학습 (NEW!)
+├── example_book_club_usage.py  # 독서 모임 사용 예제 (NEW!)
+├── test_server.py              # 서버 테스트 스크립트
+└── test_recommender_api.py     # 추천 API 테스트
 ```
 
 자세한 구조 설명은 [PROJECT_STRUCTURE.md](docs/PROJECT_STRUCTURE.md)를 참고하세요.
+
+## 🎯 추천 시스템 (Generative Recommendation Model)
+
+이 프로젝트에는 VAE(Variational Autoencoder) 기반의 협업 필터링 추천 시스템이 포함되어 있습니다.
+
+### 빠른 시작
+
+```bash
+# 1. 추천 모델 학습 (샘플 데이터 사용)
+python train_recommender.py --epochs 50
+
+# 2. 서버 실행 (추천 모델 포함)
+./run.sh
+
+# 3. 추천 API 테스트
+python test_recommender_api.py
+```
+
+### 주요 API 엔드포인트
+
+#### 1. 사용자 기반 추천
+```bash
+curl -X POST http://localhost:8000/recommend \
+  -H "Content-Type: application/json" \
+  -d '{
+    "user_history": [10, 25, 37, 89, 123],
+    "top_k": 10
+  }'
+```
+
+#### 2. 유사 아이템 검색
+```bash
+curl -X POST http://localhost:8000/similar_items \
+  -H "Content-Type: application/json" \
+  -d '{
+    "item_id": 42,
+    "top_k": 5
+  }'
+```
+
+자세한 내용은 [RECOMMENDATION_MODEL.md](docs/RECOMMENDATION_MODEL.md)를 참고하세요.
+
+## 📚 독서 모임 추천 시스템
+
+독서 모임에 특화된 추천 시스템으로, 회원들의 독서 히스토리와 평점을 기반으로 개인 및 그룹 추천을 제공합니다.
+
+### 빠른 시작
+
+```bash
+# 1. 독서 모임 모델 학습
+python train_book_club.py --epochs 20
+
+# 2. 서버 실행
+./run.sh
+
+# 3. 사용 예제 실행
+python example_book_club_usage.py
+```
+
+### 주요 API
+
+#### 1. 개인 추천
+```bash
+curl -X POST http://localhost:8000/book_club/recommend_member \
+  -H "Content-Type: application/json" \
+  -d '{
+    "member_id": 1,
+    "reading_history": [10, 25, 37, 42, 58],
+    "ratings": {"10": 5.0, "25": 4.0, "37": 4.5, "42": 3.0, "58": 5.0},
+    "wishlist": [50, 78],
+    "top_k": 10
+  }'
+```
+
+#### 2. 그룹 추천 (세 가지 방법)
+```bash
+curl -X POST http://localhost:8000/book_club/recommend_group \
+  -H "Content-Type: application/json" \
+  -d '{
+    "members_data": [
+      {"member_id": 1, "reading_history": [10, 25], "ratings": {"10": 5.0, "25": 4.0}},
+      {"member_id": 2, "reading_history": [15, 30], "ratings": {"15": 4.0, "30": 5.0}}
+    ],
+    "aggregation_method": "average",
+    "top_k": 5
+  }'
+```
+
+**집계 방법:**
+- `average`: 평균 점수 (일반적인 경우)
+- `least_misery`: 최소 만족도 (의견 차이가 큰 경우)
+- `approval_voting`: 승인 투표 (인기도 중심)
+
+자세한 내용은 [BOOK_CLUB_RECOMMENDATION.md](docs/BOOK_CLUB_RECOMMENDATION.md)를 참고하세요.
 
 ## 🚀 설치 및 실행
 
@@ -179,8 +297,61 @@ make run           # 서버 실행
 make test          # 테스트 실행
 make format        # 코드 포맷팅
 make lint          # 코드 린팅
+make profile       # GPU 프로파일링 (Nsight Systems)
+make profile-quick # 빠른 프로파일링
 make clean         # 캐시 정리
 ```
+
+## 🔬 GPU 프로파일링
+
+이 프로젝트는 NVIDIA Nsight Systems를 사용한 GPU 성능 분석을 지원합니다.
+
+### 빠른 시작
+
+```bash
+# 인터랙티브 프로파일링 (권장)
+make profile
+
+# 또는
+./run_profiling.sh
+
+# 빠른 프로파일링 (코드만 실행)
+make profile-quick
+```
+
+### 프로파일링 모드
+
+1. **전체 프로파일링**: 이미지 분류 + 추천 시스템 (추론/학습) + Mixed Precision
+2. **이미지 분류**: ResNet18 추론 성능
+3. **추천 시스템 추론**: VAE 기반 추천 모델 추론
+4. **추천 시스템 학습**: VAE 모델 학습 성능
+5. **Mixed Precision**: FP16 학습 성능
+
+### 생성되는 파일
+
+```
+profiling_results/
+├── *.nsys-rep           # Nsight Systems 리포트 (GUI로 열기)
+├── *.sqlite             # 프로파일링 데이터베이스
+├── *_cuda_api.txt       # CUDA API 호출 통계
+└── *_gpu_kernels.txt    # GPU 커널 실행 통계
+```
+
+### 결과 분석
+
+```bash
+# GUI로 보기 (로컬 머신에 Nsight Systems 설치 필요)
+# .nsys-rep 파일을 다운로드하여 Nsight Systems GUI로 열기
+
+# 통계 확인
+cat profiling_results/*_cuda_api.txt
+cat profiling_results/*_gpu_kernels.txt
+
+# 추가 통계 생성
+nsys stats profiling_results/*.nsys-rep --report cuda_api_sum
+```
+
+자세한 프로파일링 가이드는 [PROFILING_GUIDE.md](PROFILING_GUIDE.md)를 참고하세요.
 
 ## 🔧 커스터마이징
 

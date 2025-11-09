@@ -1,4 +1,4 @@
-.PHONY: help setup install install-dev run test clean format lint
+.PHONY: help setup install install-dev run test clean format lint profile profile-quick
 
 help:
 	@echo "PyTorch Inference Server - Makefile Commands"
@@ -11,6 +11,8 @@ help:
 	@echo "  make test         - 테스트 실행"
 	@echo "  make format       - 코드 포맷팅 (Black)"
 	@echo "  make lint         - 코드 린팅 (Pylint)"
+	@echo "  make profile      - GPU 프로파일링 (Nsight Systems)"
+	@echo "  make profile-quick- 빠른 프로파일링 (이미지 분류만)"
 	@echo "  make clean        - 캐시 및 임시 파일 정리"
 	@echo ""
 
@@ -43,6 +45,18 @@ format:
 lint:
 	@echo "=== 코드 린팅 ==="
 	venv/bin/pylint app/
+
+profile:
+	@echo "=== GPU 프로파일링 (인터랙티브) ==="
+	chmod +x run_profiling.sh
+	./run_profiling.sh
+
+profile-quick:
+	@echo "=== 빠른 GPU 프로파일링 (이미지 분류) ==="
+	@mkdir -p profiling_results
+	@echo "프로파일링 실행 중..."
+	venv/bin/python -c "import sys; sys.path.insert(0, '.'); from profile_comprehensive import *; import torch; device = torch.device('cuda' if torch.cuda.is_available() else 'cpu'); print_system_info(); profile_image_classification(device, batch_size=32, num_iterations=30)"
+	@echo "✅ 프로파일링 완료!"
 
 clean:
 	@echo "=== 캐시 및 임시 파일 정리 ==="

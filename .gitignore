@@ -13,7 +13,8 @@ ENV/
 *.pth
 *.pt
 checkpoints/
-saved_models/
+saved_models/*.pth
+saved_models/*.pt
 !models/*.pth
 
 # IDE
@@ -30,9 +31,16 @@ Thumbs.db
 # Logs
 *.log
 logs/
+server.log
+*_info.txt
+*_fix*.txt
+*_status.txt
 
 # Test
 .pytest_cache/
 .coverage
 htmlcov/
+test_*.json
+profile_test*.py
+*.nsys-rep
 
